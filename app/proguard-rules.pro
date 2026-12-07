@@ -1,0 +1,3 @@
+-keep class com.blendforge.engine.NativeBridge { *; }
+-keep class com.blendforge.model.** { *; }
+-dontwarn com.google.mlkit.**
