@@ -15,10 +15,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.InvertColors
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.FilledTonalButton
@@ -45,8 +46,9 @@ fun LayerDrawer(
     onToggleLock: (String) -> Unit,
     onMoveOrder: (String, Boolean) -> Unit,
     onDeleteLayer: (String) -> Unit,
+    onDuplicateActive: () -> Unit,
     onAddNewLayer: () -> Unit,
-    onInvertMask: () -> Unit,
+    onOpenMaskUtilities: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -73,13 +75,17 @@ fun LayerDrawer(
                     fontSize = 15.sp
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilledTonalButton(onClick = onInvertMask) {
-                        Icon(Icons.Default.InvertColors, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text(" Invert Mask", fontSize = 12.sp)
+                    FilledTonalButton(onClick = onOpenMaskUtilities) {
+                        Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Text(" Mask", fontSize = 11.sp)
+                    }
+                    FilledTonalButton(onClick = onDuplicateActive) {
+                        Icon(Icons.Default.ContentCopy, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Text(" Dup", fontSize = 11.sp)
                     }
                     FilledTonalButton(onClick = onAddNewLayer) {
-                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Text(" Add", fontSize = 12.sp)
+                        Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Text(" Add", fontSize = 11.sp)
                     }
                 }
             }
