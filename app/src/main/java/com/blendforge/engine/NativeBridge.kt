@@ -110,6 +110,34 @@ object NativeBridge {
         strength: Float
     )
 
+    private external fun nativeApplyLiquifyPush(
+        rgbaBitmap: Bitmap,
+        maskArray: ByteArray?,
+        x0: Float,
+        y0: Float,
+        x1: Float,
+        y1: Float,
+        radius: Float,
+        strength: Float
+    )
+
+    private external fun nativeApplyMaskMorphology(
+        maskArray: ByteArray,
+        width: Int,
+        height: Int,
+        expandRadius: Int,
+        featherRadius: Int
+    )
+
+    private external fun nativeApplyFlowFurSynthesis(
+        rgbaBitmap: Bitmap,
+        maskArray: ByteArray,
+        gapMaskArray: ByteArray,
+        flowDx: Float,
+        flowDy: Float,
+        seed: Int
+    )
+
     fun applyBrushStroke(
         maskArray: ByteArray,
         sourceBitmap: Bitmap?,
@@ -222,4 +250,32 @@ object NativeBridge {
         radius: Float,
         strength: Float
     ) = nativeApplySeamMelt(fgBitmap, fgMaskArray, bgBitmap, x0, y0, x1, y1, radius, strength)
+
+    fun applyLiquifyPush(
+        rgbaBitmap: Bitmap,
+        maskArray: ByteArray?,
+        x0: Float,
+        y0: Float,
+        x1: Float,
+        y1: Float,
+        radius: Float,
+        strength: Float
+    ) = nativeApplyLiquifyPush(rgbaBitmap, maskArray, x0, y0, x1, y1, radius, strength)
+
+    fun applyMaskMorphology(
+        maskArray: ByteArray,
+        width: Int,
+        height: Int,
+        expandRadius: Int,
+        featherRadius: Int
+    ) = nativeApplyMaskMorphology(maskArray, width, height, expandRadius, featherRadius)
+
+    fun applyFlowFurSynthesis(
+        rgbaBitmap: Bitmap,
+        maskArray: ByteArray,
+        gapMaskArray: ByteArray,
+        flowDx: Float,
+        flowDy: Float,
+        seed: Int
+    ) = nativeApplyFlowFurSynthesis(rgbaBitmap, maskArray, gapMaskArray, flowDx, flowDy, seed)
 }
