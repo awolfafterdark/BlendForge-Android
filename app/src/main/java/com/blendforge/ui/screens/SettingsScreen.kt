@@ -3,6 +3,8 @@ package com.blendforge.ui.screens
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -29,12 +32,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.blendforge.model.EditorToolMode
 import com.blendforge.model.SaveCameraBehavior
 import com.blendforge.model.UserSettings
 import com.blendforge.model.WorkspaceMode
 import com.blendforge.ui.theme.BlendForgeColors
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun SettingsScreen(
     settings: UserSettings,
@@ -90,6 +94,35 @@ fun SettingsScreen(
                     checked = settings.rememberModePerProject,
                     onCheckedChange = { v -> onUpdate { it.copy(rememberModePerProject = v) } }
                 )
+            }
+            item {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 14.dp)
+                ) {
+                    Text("Pin Full Tools to Medium Bar", color = BlendForgeColors.TextPrimary, fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                    Spacer(Modifier.height(4.dp))
+                    Text("Keep your favorite Studio tools one tap away inside Medium mode.", color = BlendForgeColors.TextSecondary, fontSize = 13.sp)
+                    Spacer(Modifier.height(8.dp))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        EditorToolMode.entries.filter { it.minTier == WorkspaceMode.FULL }.forEach { tool ->
+                            val pinned = settings.pinnedMediumTools.contains(tool)
+                            FilterChip(
+                                selected = pinned,
+                                onClick = {
+                                    onUpdate { s ->
+                                        val next = s.pinnedMediumTools.toMutableList()
+                                        if (next.contains(tool)) next.remove(tool) else next.add(tool)
+                                        s.copy(pinnedMediumTools = next)
+                                    }
+                                },
+                                label = { Text(tool.label, fontSize = 12.sp) }
+                            )
+                        }
+                    }
+                }
+                HorizontalDivider(color = BlendForgeColors.BorderSubtle)
             }
             item {
                 ToggleSettingRow(

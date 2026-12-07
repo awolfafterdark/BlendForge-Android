@@ -6,8 +6,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +22,7 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
@@ -29,7 +32,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -39,7 +44,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -50,14 +57,21 @@ import com.blendforge.ui.theme.BlendForgeColors
 fun MagicCutoutScreen(
     sourceBitmap: Bitmap?,
     maskBytes: ByteArray?,
+    cutoutVersion: Int,
     isBusy: Boolean,
     onRunCutout: () -> Unit,
+    onRefineStroke: (normX0: Float, normY0: Float, normX1: Float, normY1: Float, keepMode: Boolean) -> Unit,
     onSkip: () -> Unit,
-    onDone: () -> Unit
+    onDone: (autoDefringe: Boolean, featherPx: Int) -> Unit
 ) {
     var backdropIdx by remember { mutableIntStateOf(0) }
+    var keepBrushMode by remember { mutableStateOf(true) }
+    var refineActive by remember { mutableStateOf(false) }
+    var autoDefringe by remember { mutableStateOf(true) }
+    var boxW by remember { mutableFloatStateOf(1f) }
+    var boxH by remember { mutableFloatStateOf(1f) }
 
-    val previewBitmap = remember(sourceBitmap, maskBytes) {
+    val previewBitmap = remember(sourceBitmap, maskBytes, cutoutVersion) {
         if (sourceBitmap == null) return@remember null
         if (maskBytes == null || maskBytes.size != sourceBitmap.width * sourceBitmap.height) {
             return@remember sourceBitmap
@@ -86,7 +100,7 @@ fun MagicCutoutScreen(
                             Text("Skip", color = BlendForgeColors.AccentCyan, fontSize = 16.sp)
                         }
                     } else {
-                        TextButton(onClick = onDone) {
+                        TextButton(onClick = { onDone(autoDefringe, 1) }) {
                             Text(
                                 "Done",
                                 color = BlendForgeColors.AccentCyan,
@@ -103,33 +117,56 @@ fun MagicCutoutScreen(
         },
         bottomBar = {
             Surface(color = BlendForgeColors.BgSurface) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 18.dp, vertical = 12.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onSkip) {
-                        Icon(Icons.Default.Close, contentDescription = "Skip", tint = BlendForgeColors.AccentCyan)
-                    }
-
+                Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 8.dp)) {
                     Row(
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        BackdropSwatch(0, backdropIdx == 0) { backdropIdx = 0 }
-                        BackdropSwatch(1, backdropIdx == 1) { backdropIdx = 1 }
-                        BackdropSwatch(2, backdropIdx == 2) { backdropIdx = 2 }
-                        BackdropSwatch(3, backdropIdx == 3) { backdropIdx = 3 }
-                    }
-
-                    IconButton(onClick = onRunCutout, enabled = !isBusy) {
-                        Icon(
-                            Icons.Default.AutoFixHigh,
-                            contentDescription = "Re-run Magic Cutout",
-                            tint = BlendForgeColors.AccentCyan
+                        FilterChip(
+                            selected = refineActive && keepBrushMode,
+                            onClick = { refineActive = !(refineActive && keepBrushMode); keepBrushMode = true },
+                            label = { Text("Keep +", fontSize = 12.sp) }
                         )
+                        FilterChip(
+                            selected = refineActive && !keepBrushMode,
+                            onClick = { refineActive = !(refineActive && !keepBrushMode); keepBrushMode = false },
+                            label = { Text("Remove -", fontSize = 12.sp) }
+                        )
+                        FilterChip(
+                            selected = autoDefringe,
+                            onClick = { autoDefringe = !autoDefringe },
+                            label = { Text("Auto Defringe", fontSize = 12.sp) }
+                        )
+                    }
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(onClick = onSkip) {
+                            Icon(Icons.Default.Close, contentDescription = "Skip", tint = BlendForgeColors.AccentCyan)
+                        }
+
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            BackdropSwatch(0, backdropIdx == 0) { backdropIdx = 0 }
+                            BackdropSwatch(1, backdropIdx == 1) { backdropIdx = 1 }
+                            BackdropSwatch(2, backdropIdx == 2) { backdropIdx = 2 }
+                            BackdropSwatch(3, backdropIdx == 3) { backdropIdx = 3 }
+                        }
+
+                        IconButton(onClick = onRunCutout, enabled = !isBusy) {
+                            Icon(
+                                Icons.Default.AutoFixHigh,
+                                contentDescription = "Re-run Magic Cutout",
+                                tint = BlendForgeColors.AccentCyan
+                            )
+                        }
                     }
                 }
             }
@@ -147,6 +184,25 @@ fun MagicCutoutScreen(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(8.dp))
                     .border(2.dp, BlendForgeColors.AccentCyan.copy(alpha = 0.7f), RoundedCornerShape(8.dp))
+                    .onSizeChanged {
+                        boxW = it.width.coerceAtLeast(1).toFloat()
+                        boxH = it.height.coerceAtLeast(1).toFloat()
+                    }
+                    .pointerInput(refineActive, keepBrushMode) {
+                        if (!refineActive) return@pointerInput
+                        detectDragGestures { change, dragAmount ->
+                            change.consume()
+                            val p1 = change.position
+                            val p0 = p1 - dragAmount
+                            onRefineStroke(
+                                (p0.x / boxW).coerceIn(0f, 1f),
+                                (p0.y / boxH).coerceIn(0f, 1f),
+                                (p1.x / boxW).coerceIn(0f, 1f),
+                                (p1.y / boxH).coerceIn(0f, 1f),
+                                keepBrushMode
+                            )
+                        }
+                    }
             ) {
                 when (backdropIdx) {
                     0 -> CheckerboardBackdrop(Modifier.matchParentSize())
