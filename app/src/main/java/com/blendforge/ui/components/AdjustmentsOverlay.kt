@@ -17,6 +17,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,8 +42,9 @@ fun AdjustmentsOverlay(
     bgAdjustments: LayerAdjustments,
     onUpdateTop: ((LayerAdjustments) -> LayerAdjustments) -> Unit,
     onUpdateBg: ((LayerAdjustments) -> LayerAdjustments) -> Unit,
+    onReset: (Boolean) -> Unit,
     onApplyDefringe: (Float) -> Unit,
-    onPatchColorMatch: () -> Unit,
+    onOpenPatchMatchRings: () -> Unit,
     onAutoGrainMatch: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -68,7 +70,8 @@ fun AdjustmentsOverlay(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .background(Color(0xDD14181A))
+                    .background(Color(0xDD14181A)),
+                verticalAlignment = Alignment.CenterVertically
             ) {
                 TabHeaderButton(
                     label = "TOP IMAGE",
@@ -82,6 +85,9 @@ fun AdjustmentsOverlay(
                     modifier = Modifier.weight(1f),
                     onClick = { editingBackground = true }
                 )
+                TextButton(onClick = { onReset(editingBackground) }) {
+                    Text("Reset", color = BlendForgeColors.TextSecondary, fontSize = 12.sp)
+                }
             }
 
             if (!editingBackground) {
@@ -125,7 +131,7 @@ fun AdjustmentsOverlay(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         FilledTonalButton(
-                            onClick = onPatchColorMatch,
+                            onClick = onOpenPatchMatchRings,
                             colors = ButtonDefaults.filledTonalButtonColors(
                                 containerColor = BlendForgeColors.AccentCyanDim,
                                 contentColor = BlendForgeColors.TextPrimary
@@ -201,6 +207,14 @@ fun AdjustmentsOverlay(
                 }
                 FadeAwaySliderRow("hw", "HIGHLIGHT WARMTH", adj.highlightWarmth, -1f..1f, activeSliderKey, { activeSliderKey = it }) { v ->
                     update { it.copy(highlightWarmth = v) }
+                }
+                if (!editingBackground) {
+                    FadeAwaySliderRow("dso", "CAST SHADOW", adj.dropShadowOpacity, 0f..1f, activeSliderKey, { activeSliderKey = it }) { v ->
+                        update { it.copy(dropShadowOpacity = v) }
+                    }
+                    FadeAwaySliderRow("dsb", "SHADOW BLUR", adj.dropShadowBlur, 0f..1f, activeSliderKey, { activeSliderKey = it }) { v ->
+                        update { it.copy(dropShadowBlur = v) }
+                    }
                 }
             }
         }

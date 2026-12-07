@@ -52,6 +52,7 @@ private fun BlendForgeApp(viewModel: EditorViewModel = viewModel()) {
                         navController.navigate("editor")
                     }
                 },
+                onDuplicateProject = { viewModel.duplicateProject(it) },
                 onDeleteProject = { viewModel.deleteProject(it) },
                 onOpenSettings = { navController.navigate("settings") }
             )
@@ -65,6 +66,14 @@ private fun BlendForgeApp(viewModel: EditorViewModel = viewModel()) {
                 stamps = ui.stamps,
                 onPickTopUri = { viewModel.stageTopFromUri(it) },
                 onPickBgUri = { viewModel.stageBackgroundFromUri(it) },
+                onPickTopBitmap = { viewModel.stageTopBitmap(it) },
+                onPickBgBitmap = { viewModel.stageBackgroundBitmap(it) },
+                onPasteClipboard = { forTop ->
+                    val bmp = viewModel.readClipboardBitmap()
+                    if (bmp != null) {
+                        if (forTop) viewModel.stageTopBitmap(bmp) else viewModel.stageBackgroundBitmap(bmp)
+                    }
+                },
                 onPickStampAsTop = { stamp ->
                     activity?.lifecycleScope?.launch {
                         val bmp = viewModel.stampRepo.loadStampBitmap(stamp)
@@ -93,8 +102,12 @@ private fun BlendForgeApp(viewModel: EditorViewModel = viewModel()) {
             MagicCutoutScreen(
                 sourceBitmap = ui.cutoutSourceBitmap,
                 maskBytes = ui.cutoutMaskBytes,
+                cutoutVersion = ui.cutoutVersion,
                 isBusy = ui.isBusy,
                 onRunCutout = { viewModel.runMagicCutout(null) },
+                onRefineStroke = { x0, y0, x1, y1, keep ->
+                    viewModel.refineCutoutStroke(x0, y0, x1, y1, keep)
+                },
                 onSkip = {
                     viewModel.skipCutout {
                         navController.navigate("editor") {
@@ -102,8 +115,8 @@ private fun BlendForgeApp(viewModel: EditorViewModel = viewModel()) {
                         }
                     }
                 },
-                onDone = {
-                    viewModel.applyCutoutMaskAndFinish {
+                onDone = { autoDefringe, featherPx ->
+                    viewModel.applyCutoutMaskAndFinish(autoDefringe, featherPx) {
                         navController.navigate("editor") {
                             popUpTo("home") { inclusive = false }
                         }
