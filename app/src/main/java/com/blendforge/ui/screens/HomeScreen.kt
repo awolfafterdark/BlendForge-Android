@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Settings
@@ -61,6 +62,7 @@ fun HomeScreen(
     projects: List<ProjectSummary>,
     onStartNewSession: () -> Unit,
     onOpenProject: (String) -> Unit,
+    onDuplicateProject: (String) -> Unit,
     onDeleteProject: (String) -> Unit,
     onOpenSettings: () -> Unit
 ) {
@@ -203,6 +205,7 @@ fun HomeScreen(
                             summary = first,
                             editMode = editMode,
                             onClick = { onOpenProject(first.id) },
+                            onDuplicate = { onDuplicateProject(first.id) },
                             onDelete = { onDeleteProject(first.id) }
                         )
                     }
@@ -222,6 +225,7 @@ fun HomeScreen(
                                 summary = item,
                                 editMode = editMode,
                                 onClick = { onOpenProject(item.id) },
+                                onDuplicate = { onDuplicateProject(item.id) },
                                 onDelete = { onDeleteProject(item.id) }
                             )
                         }
@@ -237,6 +241,7 @@ private fun SessionCard(
     summary: ProjectSummary,
     editMode: Boolean,
     onClick: () -> Unit,
+    onDuplicate: () -> Unit,
     onDelete: () -> Unit
 ) {
     val dateFmt = remember { SimpleDateFormat("MMM d", Locale.getDefault()) }
@@ -281,17 +286,25 @@ private fun SessionCard(
                     )
                 }
                 if (editMode) {
-                    IconButton(
-                        onClick = onDelete,
+                    Row(
                         modifier = Modifier
                             .align(Alignment.TopEnd)
                             .padding(6.dp)
                     ) {
-                        Icon(
-                            Icons.Default.Delete,
-                            contentDescription = "Delete session",
-                            tint = BlendForgeColors.DangerRed
-                        )
+                        IconButton(onClick = onDuplicate) {
+                            Icon(
+                                Icons.Default.ContentCopy,
+                                contentDescription = "Duplicate session",
+                                tint = BlendForgeColors.AccentCyan
+                            )
+                        }
+                        IconButton(onClick = onDelete) {
+                            Icon(
+                                Icons.Default.Delete,
+                                contentDescription = "Delete session",
+                                tint = BlendForgeColors.DangerRed
+                            )
+                        }
                     }
                 }
             }
