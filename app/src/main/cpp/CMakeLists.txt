@@ -3,6 +3,7 @@ project("blendforge_native" LANGUAGES CXX)
 
 add_library(blendforge_native SHARED
     blendforge_core.cpp
+    blendforge_advanced.cpp
     jni_bridge.cpp
 )
 
