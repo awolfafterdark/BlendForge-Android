@@ -24,7 +24,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Collections
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material.icons.filled.PhotoLibrary
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -54,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.blendforge.data.BitmapUtils
 import com.blendforge.model.StampItem
+import com.blendforge.ui.components.StockSearchDialog
 import com.blendforge.ui.theme.BlendForgeColors
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -64,12 +67,16 @@ fun NewSessionScreen(
     stamps: List<StampItem>,
     onPickTopUri: (Uri) -> Unit,
     onPickBgUri: (Uri) -> Unit,
+    onPickTopBitmap: (Bitmap) -> Unit,
+    onPickBgBitmap: (Bitmap) -> Unit,
+    onPasteClipboard: (forTop: Boolean) -> Unit,
     onPickStampAsTop: (StampItem) -> Unit,
     onDone: () -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
     var pickingForTop by remember { mutableStateOf<Boolean?>(null) }
+    var stockSearchForTop by remember { mutableStateOf<Boolean?>(null) }
     var pendingCameraUri by remember { mutableStateOf<Uri?>(null) }
     var showStampPicker by remember { mutableStateOf(false) }
 
@@ -156,7 +163,7 @@ fun NewSessionScreen(
                     onClick = { pickingForTop = false }
                 )
                 Text(
-                    "Tap each layer to choose a photo from Gallery, Camera, or your Stamp Library.",
+                    "Tap each layer to choose from Gallery, Camera, Stock Search, Clipboard, or Stamps.",
                     color = BlendForgeColors.TextSecondary,
                     fontSize = 13.sp
                 )
@@ -198,6 +205,20 @@ fun NewSessionScreen(
                     pendingCameraUri = uri
                     cameraLauncher.launch(uri)
                 }
+                SourceOptionRow(
+                    icon = Icons.Default.Search,
+                    title = "Search stock photos (animals, scenes...)"
+                ) {
+                    pickingForTop = null
+                    stockSearchForTop = isTop
+                }
+                SourceOptionRow(
+                    icon = Icons.Default.ContentPaste,
+                    title = "Paste image from Clipboard"
+                ) {
+                    pickingForTop = null
+                    onPasteClipboard(isTop)
+                }
                 if (isTop && stamps.isNotEmpty()) {
                     SourceOptionRow(
                         icon = Icons.Default.Collections,
@@ -210,6 +231,17 @@ fun NewSessionScreen(
                 Spacer(Modifier.height(16.dp))
             }
         }
+    }
+
+    if (stockSearchForTop != null) {
+        val isTop = stockSearchForTop == true
+        StockSearchDialog(
+            title = if (isTop) "Stock Photo — Top Image" else "Stock Photo — Background",
+            onDismiss = { stockSearchForTop = null },
+            onBitmapSelected = { bmp ->
+                if (isTop) onPickTopBitmap(bmp) else onPickBgBitmap(bmp)
+            }
+        )
     }
 
     if (showStampPicker) {
