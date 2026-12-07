@@ -14,12 +14,18 @@ data class LayerAdjustments(
     val colorTemp: Float = 0.0f,
     val tint: Float = 0.0f,
     val hueShift: Float = 0.0f,
+    // Medium/Full enhancements
     val shadowWarmth: Float = 0.0f,
     val midtoneWarmth: Float = 0.0f,
     val highlightWarmth: Float = 0.0f,
     val grain: Float = 0.0f,
     val softness: Float = 0.0f,
-    val edgeDefringe: Float = 0.0f
+    val edgeDefringe: Float = 0.0f,
+    // Grounded cast / drop shadow
+    val dropShadowOpacity: Float = 0.0f,   // 0..1
+    val dropShadowOffsetX: Float = 0.02f,  // -0.2..0.2
+    val dropShadowOffsetY: Float = 0.03f,  // -0.2..0.2
+    val dropShadowBlur: Float = 0.35f      // 0..1
 )
 
 @Serializable
@@ -133,5 +139,7 @@ data class UserSettings(
     val autoRotateImage: Boolean = false,
     val defaultWorkspaceMode: WorkspaceMode = WorkspaceMode.CASUAL,
     val rememberModePerProject: Boolean = true,
-    val pinnedMediumTools: List<EditorToolMode> = emptyList()
+    val pinnedMediumTools: List<EditorToolMode> = emptyList(),
+    val generativeBridgeEndpoint: String = "",
+    val generativeBridgeApiKey: String = ""
 )

@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
 enum class WorkspaceMode(val label: String, val subtitle: String) {
     CASUAL("Casual", "Fast, clean 2-layer compositing"),
     MEDIUM("Medium", "Smart fur brushes, defringe, shade & patch match"),
-    FULL("Full", "Multi-layer studio, warp, 2.5D tilt & fur synthesis")
+    FULL("Full", "Multi-layer studio, warp, liquify, 2.5D tilt & fur synthesis")
 }
 
 @Serializable
@@ -18,7 +18,9 @@ enum class EditorToolMode(val label: String, val minTier: WorkspaceMode) {
     SHADE("Shade", WorkspaceMode.MEDIUM),
     MASK_SMUDGE("Fur Pull", WorkspaceMode.MEDIUM),
     MESH_WARP("Warp", WorkspaceMode.FULL),
+    LIQUIFY("Liquify", WorkspaceMode.FULL),
     FUR_EXTEND("Fur Extend", WorkspaceMode.FULL),
+    FLOW_SYNTH("Fur Fill", WorkspaceMode.FULL),
     SEAM_MELT("Seam Melt", WorkspaceMode.FULL),
     BG_HEAL("BG Heal", WorkspaceMode.FULL)
 }

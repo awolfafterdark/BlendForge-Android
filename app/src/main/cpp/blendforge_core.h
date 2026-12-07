@@ -115,6 +115,38 @@ void applySeamMelt(
     float strength
 );
 
+// --- Phase 2/3 Advanced Organic & Hybrid Tools ---
+
+void applyLiquifyPush(
+    uint8_t* rgbaData,
+    uint8_t* maskData,
+    int32_t width,
+    int32_t height,
+    float x0, float y0,
+    float x1, float y1,
+    float radius,
+    float strength
+);
+
+void applyMaskMorphology(
+    uint8_t* maskData,
+    int32_t width,
+    int32_t height,
+    int32_t expandRadius,   // >0 dilates (expands), <0 erodes (contracts)
+    int32_t featherRadius   // >=0 separable Gaussian-like feather blur
+);
+
+void applyFlowGuidedFurSynthesis(
+    uint8_t* rgbaData,
+    uint8_t* maskData,
+    const uint8_t* gapMask,
+    int32_t width,
+    int32_t height,
+    float flowDx,
+    float flowDy,
+    uint32_t seed
+);
+
 } // namespace blendforge
 
 #endif // BLENDFORGE_CORE_H

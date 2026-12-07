@@ -267,3 +267,79 @@ Java_com_blendforge_engine_NativeBridge_nativeApplySeamMelt(
 }
 
 } // extern "C"
+
+extern "C" {
+
+JNIEXPORT void JNICALL
+Java_com_blendforge_engine_NativeBridge_nativeApplyLiquifyPush(
+    JNIEnv* env, jobject,
+    jobject rgbaBitmap,
+    jbyteArray maskArray,
+    jfloat x0, jfloat y0, jfloat x1, jfloat y1,
+    jfloat radius, jfloat strength
+) {
+    AndroidBitmapInfo info;
+    if (AndroidBitmap_getInfo(env, rgbaBitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS) return;
+    void* pixels = nullptr;
+    if (AndroidBitmap_lockPixels(env, rgbaBitmap, &pixels) != ANDROID_BITMAP_RESULT_SUCCESS) return;
+    jbyte* maskPtr = maskArray ? env->GetByteArrayElements(maskArray, nullptr) : nullptr;
+
+    blendforge::applyLiquifyPush(
+        reinterpret_cast<uint8_t*>(pixels),
+        reinterpret_cast<uint8_t*>(maskPtr),
+        static_cast<int32_t>(info.width),
+        static_cast<int32_t>(info.height),
+        x0, y0, x1, y1, radius, strength
+    );
+
+    if (maskPtr) env->ReleaseByteArrayElements(maskArray, maskPtr, 0);
+    AndroidBitmap_unlockPixels(env, rgbaBitmap);
+}
+
+JNIEXPORT void JNICALL
+Java_com_blendforge_engine_NativeBridge_nativeApplyMaskMorphology(
+    JNIEnv* env, jobject,
+    jbyteArray maskArray,
+    jint width, jint height,
+    jint expandRadius, jint featherRadius
+) {
+    jbyte* maskPtr = env->GetByteArrayElements(maskArray, nullptr);
+    if (!maskPtr) return;
+    blendforge::applyMaskMorphology(
+        reinterpret_cast<uint8_t*>(maskPtr),
+        width, height, expandRadius, featherRadius
+    );
+    env->ReleaseByteArrayElements(maskArray, maskPtr, 0);
+}
+
+JNIEXPORT void JNICALL
+Java_com_blendforge_engine_NativeBridge_nativeApplyFlowFurSynthesis(
+    JNIEnv* env, jobject,
+    jobject rgbaBitmap,
+    jbyteArray maskArray,
+    jbyteArray gapMaskArray,
+    jfloat flowDx, jfloat flowDy, jint seed
+) {
+    AndroidBitmapInfo info;
+    if (AndroidBitmap_getInfo(env, rgbaBitmap, &info) != ANDROID_BITMAP_RESULT_SUCCESS) return;
+    void* pixels = nullptr;
+    if (AndroidBitmap_lockPixels(env, rgbaBitmap, &pixels) != ANDROID_BITMAP_RESULT_SUCCESS) return;
+    jbyte* maskPtr = env->GetByteArrayElements(maskArray, nullptr);
+    jbyte* gapPtr = env->GetByteArrayElements(gapMaskArray, nullptr);
+
+    if (maskPtr && gapPtr) {
+        blendforge::applyFlowGuidedFurSynthesis(
+            reinterpret_cast<uint8_t*>(pixels),
+            reinterpret_cast<uint8_t*>(maskPtr),
+            reinterpret_cast<const uint8_t*>(gapPtr),
+            static_cast<int32_t>(info.width),
+            static_cast<int32_t>(info.height),
+            flowDx, flowDy, static_cast<uint32_t>(seed)
+        );
+    }
+    if (gapPtr) env->ReleaseByteArrayElements(gapMaskArray, gapPtr, JNI_ABORT);
+    if (maskPtr) env->ReleaseByteArrayElements(maskArray, maskPtr, 0);
+    AndroidBitmap_unlockPixels(env, rgbaBitmap);
+}
+
+} // extern "C"
